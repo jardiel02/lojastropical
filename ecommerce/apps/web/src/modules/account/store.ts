@@ -1,7 +1,7 @@
 "use client";
 import type { User } from "@supabase/supabase-js";
 import { useSyncExternalStore } from "react";
-import { accountsEnabled, supabase, type Customer } from "./client";
+import { accountsEnabled, clearRecoveryPending, recoveryPending, supabase, type Customer } from "./client";
 
 export type AccountState = {
   /** false até a primeira resposta do Supabase (evita piscar "Entrar" para quem já está logado). */
@@ -34,6 +34,7 @@ function start() {
   started = true;
   supabase().auth.onAuthStateChange((event, session) => {
     const user = session?.user ?? null;
+    if (!user) clearRecoveryPending();
     // Fora do callback, como o Supabase recomenda
     setTimeout(async () => {
       const customer = await loadCustomer(user);
@@ -42,7 +43,7 @@ function start() {
         user,
         customer,
         lastEvent: event,
-        recovering: event === "PASSWORD_RECOVERY" ? true : state.recovering && !!user,
+        recovering: !!user && (event === "PASSWORD_RECOVERY" || state.recovering || recoveryPending()),
       });
     }, 0);
   });
@@ -54,6 +55,7 @@ export const accountStore = {
     set({ customer: await loadCustomer(state.user) });
   },
   finishRecovery() {
+    clearRecoveryPending();
     set({ recovering: false });
   },
 };
