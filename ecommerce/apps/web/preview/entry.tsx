@@ -88,7 +88,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   // Prévia sem servidor: o pagamento de verdade só existe com a loja hospedada
   if (url === "/api/checkout/mercadopago") {
     return Response.json(
-      { error: "Esta é só uma prévia: o pagamento pelo Mercado Pago funciona quando a loja estiver hospedada na Vercel.", code: "previa" },
+      { error: "Esta é só uma prévia: o pagamento pelo Mercado Pago funciona na loja publicada (lojastropical.netlify.app).", code: "previa" },
       { status: 503 },
     );
   }

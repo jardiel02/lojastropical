@@ -34,7 +34,7 @@ describe("preferência do Checkout Pro", () => {
   });
 
   it("reconhece endereço público", () => {
-    expect(isPublicHttpsUrl("https://lojastropical.vercel.app")).toBe(true);
+    expect(isPublicHttpsUrl("https://lojastropical.netlify.app")).toBe(true);
     expect(isPublicHttpsUrl("https://localhost:3000")).toBe(false);
     expect(isPublicHttpsUrl("http://loja.example.com")).toBe(false);
   });
