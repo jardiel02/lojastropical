@@ -2,8 +2,9 @@
 
 > **Situação: pronto em modo TESTE (etapa 8).** Nenhuma venda real passa pela nova plataforma.
 > O botão só aparece com `NEXT_PUBLIC_MP_CHECKOUT_ENABLED=true` e só funciona com
-> `MP_ACCESS_TOKEN` e `DATABASE_URL` configurados. Antes de vender de verdade faltam: hospedagem
-> (Vercel), webhook registrado, reserva de estoque no ERP (o Sólidus não tem API de reserva),
+> `MP_ACCESS_TOKEN` e `DATABASE_URL` configurados. Hospedagem: Netlify (lojastropical.netlify.app,
+> ainda privada; variáveis no painel em Manage > Keys and secrets). Antes de vender de verdade faltam:
+> site público, webhook registrado, reserva de estoque no ERP (o Sólidus não tem API de reserva),
 > SMTP próprio no Supabase, `/mp-review` e a troca para as credenciais de produção da conta CNPJ.
 
 ## Por que Checkout Pro
@@ -51,7 +52,7 @@
 
 | Nome | Onde | Público? |
 |---|---|---|
-| `MP_ACCESS_TOKEN` | servidor (secrets do GitHub/Vercel) | Não |
+| `MP_ACCESS_TOKEN` | servidor (secrets do GitHub/Netlify) | Não |
 | `MP_WEBHOOK_SECRET` | servidor (painel > Webhooks > Assinatura secreta) | Não |
 | `APP_URL` | servidor; vazio usa `NEXT_PUBLIC_SITE_URL` | Sim |
 | `NEXT_PUBLIC_MP_CHECKOUT_ENABLED` | mostra o botão no carrinho | Sim |
@@ -67,7 +68,7 @@ recusa endereço local). Com `APP_URL` público em HTTPS os dois são ligados so
 2. **Credenciais de teste** > Access Token no secret `MP_ACCESS_TOKEN`. Nunca no chat.
 3. **Contas de teste** > criar uma conta **Comprador** (com saldo). Ela é o cliente que entra
    na página do Mercado Pago na hora de pagar. Usuário e senha ficam com quem testa.
-4. Com a loja no ar (Vercel): Webhooks > URL `https://<loja>/api/webhooks/mercadopago`,
+4. Com a loja pública na Netlify: Webhooks > URL `https://<loja>/api/webhooks/mercadopago`,
    evento **Pagamentos**; a assinatura secreta vai em `MP_WEBHOOK_SECRET`.
 5. Comprar com a conta Comprador e um cartão de teste (nome do titular decide o resultado):
    - Visa `4235 6477 2802 5682`, CVV `123`, validade `11/30`, CPF `12345678909`
