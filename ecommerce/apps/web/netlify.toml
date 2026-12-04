@@ -1,0 +1,12 @@
+# Hospedagem da loja nova na Netlify (o site antigo continua no GitHub Pages).
+# No painel da Netlify: Base directory = ecommerce · Package directory = ecommerce/apps/web
+# Variáveis (Site configuration > Environment variables), nunca no Git:
+#   DATABASE_URL (Session pooler do Supabase São Paulo, terminando em ?schema=loja)
+#   CATALOG_SOURCE=database · NEXT_PUBLIC_SITE_URL=<endereço da loja>
+#   MP_ACCESS_TOKEN · MP_WEBHOOK_SECRET · NEXT_PUBLIC_MP_CHECKOUT_ENABLED (true só quando for testar pagamento)
+[build]
+  command = "pnpm -w db:generate && pnpm --filter @lojas-tropical/web build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
