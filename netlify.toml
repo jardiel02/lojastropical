@@ -13,3 +13,7 @@
   NODE_VERSION = "22"
   # CATALOG_SOURCE não é segredo (valor "database"); sem isto o scanner da Netlify acusa a palavra no código.
   SECRETS_SCAN_OMIT_KEYS = "CATALOG_SOURCE"
+
+# Motor do Next.js na Netlify (páginas dinâmicas, API, imagens). Sem ele o site publica só arquivos e dá 404.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
