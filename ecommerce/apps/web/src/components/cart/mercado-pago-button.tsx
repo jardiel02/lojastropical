@@ -43,7 +43,7 @@ export function MercadoPagoButton({ lines, blockedReason, onNavigate }: { lines:
       });
       const body = (await res.json().catch(() => ({}))) as { init_point?: string; error?: string; code?: string };
       if (!res.ok || !body.init_point) {
-        setProblem({ code: body.code ?? "erro", message: body.error ?? "Não foi possível abrir o pagamento agora. Tente de novo em instantes." });
+        setProblem({ code: body.code ?? "erro", message: body.error ?? `Não foi possível abrir o pagamento agora. Tente de novo em instantes. (HTTP ${res.status})` });
         return;
       }
       leaving = true;

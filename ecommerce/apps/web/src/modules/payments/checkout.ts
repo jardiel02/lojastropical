@@ -54,7 +54,7 @@ export async function startMercadoPagoCheckout(input: { accessToken: string; ite
 
   const order = existing ?? (await createOrder(input, signed));
   const intent = order.paymentIntents[0];
-  if (!intent) throw new CheckoutError(500, "pedido", "Não foi possível abrir o pagamento agora. Tente de novo.");
+  if (!intent) throw new CheckoutError(500, "pedido", "Não foi possível abrir o pagamento agora. Tente de novo. (ref: pedido)");
 
   try {
     const pref = await createPreference(
@@ -81,7 +81,7 @@ export async function startMercadoPagoCheckout(input: { accessToken: string; ite
     const detail = { status: e.status ?? null, message: String(e.message ?? "").slice(0, 300), cause: JSON.stringify(e.cause ?? null).slice(0, 600) };
     console.error("Mercado Pago: falha ao criar a preferência", { order: order.number, ...detail });
     await prisma.orderEvent.create({ data: { orderId: order.id, type: "mp_preference_failed", payload: detail } }).catch(() => {});
-    throw new CheckoutError(502, "mercado-pago", "Não foi possível abrir o pagamento agora. Tente de novo em instantes.");
+    throw new CheckoutError(502, "mercado-pago", "Não foi possível abrir o pagamento agora. Tente de novo em instantes. (ref: mercado-pago)");
   }
 }
 

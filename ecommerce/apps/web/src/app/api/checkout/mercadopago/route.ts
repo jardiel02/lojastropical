@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { cartQuoteRequestSchema } from "@/modules/cart/schema";
-import { CheckoutError, startMercadoPagoCheckout } from "@/modules/payments/checkout";
 
 const bodySchema = cartQuoteRequestSchema.extend({ idempotencyKey: z.uuid() });
 
@@ -23,14 +22,20 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Carrinho inválido." }, { status: 422 });
 
   try {
-    const { initPoint, orderNumber } = await startMercadoPagoCheckout({ accessToken: token, ...parsed.data });
-    return NextResponse.json({ init_point: initPoint, order_number: orderNumber }, { headers: { "Cache-Control": "no-store" } });
+    // Import aqui dentro: se o módulo (banco, Mercado Pago) falhar ao carregar, a resposta ainda é JSON com a referência.
+    const { CheckoutError, startMercadoPagoCheckout } = await import("@/modules/payments/checkout");
+    try {
+      const { initPoint, orderNumber } = await startMercadoPagoCheckout({ accessToken: token, ...parsed.data });
+      return NextResponse.json({ init_point: initPoint, order_number: orderNumber }, { headers: { "Cache-Control": "no-store" } });
+    } catch (error) {
+      if (error instanceof CheckoutError) return NextResponse.json({ error: error.message, code: error.code }, { status: error.status });
+      throw error;
+    }
   } catch (error) {
-    if (error instanceof CheckoutError) return NextResponse.json({ error: error.message, code: error.code }, { status: error.status });
     console.error("Checkout: erro inesperado", error);
-    // Referência curta para o suporte (tipo do erro e código do Prisma/Node), sem dados do cliente.
-    const e = error as { name?: string; code?: string };
-    const ref = [e.name, e.code].filter(Boolean).join(":").slice(0, 60) || "desconhecido";
+    const e = error as { name?: string; code?: string; message?: string };
+    // Sem dados do cliente: tipo, código e o começo da mensagem técnica (ex.: módulo que não carregou).
+    const ref = [e.name, e.code, e.message?.replace(/postgres(ql)?:\/\/\S+/gi, "[url]").slice(0, 90)].filter(Boolean).join(" · ") || "desconhecido";
     return NextResponse.json({ error: `Não foi possível abrir o pagamento agora. Tente de novo em instantes. (ref: ${ref})`, code: "erro" }, { status: 500 });
   }
 }
