@@ -76,8 +76,11 @@ export async function startMercadoPagoCheckout(input: { accessToken: string; ite
     await prisma.orderEvent.create({ data: { orderId: order.id, type: PREFERENCE_EVENT, payload: { preference_id: pref.id, init_point: pref.init_point } } });
     return { initPoint: pref.init_point, orderNumber: order.number };
   } catch (error) {
-    console.error("Mercado Pago: falha ao criar a preferência", { order: order.number, error: error instanceof Error ? error.message : error });
-    await prisma.orderEvent.create({ data: { orderId: order.id, type: "mp_preference_failed", payload: {} } }).catch(() => {});
+    const e = error as { message?: string; status?: number; cause?: unknown };
+    // Só o que o Mercado Pago respondeu (sem token): ajuda a loja a entender a recusa pelo banco.
+    const detail = { status: e.status ?? null, message: String(e.message ?? "").slice(0, 300), cause: JSON.stringify(e.cause ?? null).slice(0, 600) };
+    console.error("Mercado Pago: falha ao criar a preferência", { order: order.number, ...detail });
+    await prisma.orderEvent.create({ data: { orderId: order.id, type: "mp_preference_failed", payload: detail } }).catch(() => {});
     throw new CheckoutError(502, "mercado-pago", "Não foi possível abrir o pagamento agora. Tente de novo em instantes.");
   }
 }
