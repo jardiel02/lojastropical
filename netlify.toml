@@ -8,6 +8,8 @@
   base = "ecommerce/apps/web"
   command = "pnpm -w db:generate && pnpm --filter @lojas-tropical/web build"
   publish = ".next"
+  # Só pula o build quando nada mudou na loja nova (inclui packages/, fora da pasta base).
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ../../ecommerce ../../netlify.toml"
 
 [build.environment]
   NODE_VERSION = "22"
