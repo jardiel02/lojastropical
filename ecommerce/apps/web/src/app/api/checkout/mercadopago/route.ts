@@ -28,6 +28,9 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof CheckoutError) return NextResponse.json({ error: error.message, code: error.code }, { status: error.status });
     console.error("Checkout: erro inesperado", error);
-    return NextResponse.json({ error: "Não foi possível abrir o pagamento agora. Tente de novo em instantes." }, { status: 500 });
+    // Referência curta para o suporte (tipo do erro e código do Prisma/Node), sem dados do cliente.
+    const e = error as { name?: string; code?: string };
+    const ref = [e.name, e.code].filter(Boolean).join(":").slice(0, 60) || "desconhecido";
+    return NextResponse.json({ error: `Não foi possível abrir o pagamento agora. Tente de novo em instantes. (ref: ${ref})`, code: "erro" }, { status: 500 });
   }
 }
