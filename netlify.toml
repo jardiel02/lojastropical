@@ -1,0 +1,21 @@
+# Hospedagem da loja nova (Next.js em ecommerce/) na Netlify.
+# O site antigo (index.html na raiz) continua no GitHub Pages e ignora este arquivo.
+# Variáveis ficam no painel da Netlify (Project configuration > Environment variables), nunca no Git:
+#   DATABASE_URL (Session pooler do Supabase São Paulo, terminando em ?schema=loja)
+#   CATALOG_SOURCE=database · NEXT_PUBLIC_SITE_URL=<endereço da loja>
+#   MP_ACCESS_TOKEN · MP_WEBHOOK_SECRET · NEXT_PUBLIC_MP_CHECKOUT_ENABLED (true só para testar pagamento)
+[build]
+  base = "ecommerce/apps/web"
+  command = "pnpm -w db:generate && pnpm --filter @lojas-tropical/web build"
+  publish = ".next"
+  # Só pula o build quando nada mudou na loja nova (inclui packages/, fora da pasta base).
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ../../ecommerce ../../netlify.toml"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # CATALOG_SOURCE não é segredo (valor "database"); sem isto o scanner da Netlify acusa a palavra no código.
+  SECRETS_SCAN_OMIT_KEYS = "CATALOG_SOURCE"
+
+# Motor do Next.js na Netlify (páginas dinâmicas, API, imagens). Sem ele o site publica só arquivos e dá 404.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

@@ -1,0 +1,32 @@
+name: E-commerce (diagnóstico de pedidos)
+
+# Só leitura: mostra os últimos pedidos da loja nova e os eventos de pagamento (sem dados de cartão).
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/ecommerce-diagnostico-pedidos.yml", "ecommerce/packages/database/scripts/diagnostico-pedidos.ts"]
+
+permissions:
+  contents: read
+
+jobs:
+  ler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ecommerce
+    env:
+      DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: ecommerce/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: ecommerce/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @lojas-tropical/database exec tsx scripts/diagnostico-pedidos.ts
