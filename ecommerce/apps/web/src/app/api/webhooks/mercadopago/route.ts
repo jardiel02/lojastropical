@@ -3,6 +3,9 @@ import { mpWebhookSecret, onlinePaymentReady } from "@/modules/payments/config";
 import { verifyMercadoPagoSignature } from "@/modules/payments/signature";
 import { syncMercadoPagoPayment } from "@/modules/payments/sync";
 
+// Banco (pg) e SDK do Mercado Pago precisam do Node.js, não do runtime Edge.
+export const runtime = "nodejs";
+
 /**
  * Aviso de pagamento (webhook) do Mercado Pago.
  * 1. Confere a assinatura (x-signature, HMAC com a chave secreta) antes de qualquer coisa.

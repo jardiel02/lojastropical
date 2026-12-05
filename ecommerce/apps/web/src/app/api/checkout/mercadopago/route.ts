@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { cartQuoteRequestSchema } from "@/modules/cart/schema";
 
+// Banco (pg) e SDK do Mercado Pago precisam do Node.js, não do runtime Edge.
+export const runtime = "nodejs";
+
 const bodySchema = cartQuoteRequestSchema.extend({ idempotencyKey: z.uuid() });
 
 /**
