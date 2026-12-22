@@ -21,20 +21,15 @@ export class CheckoutError extends Error {
 const PREFERENCE_EVENT = "mp_preference_created";
 
 /**
- * Começa o pagamento: confere login e cadastro, recalcula o carrinho no servidor, cria o
- * pedido (uma vez só por idempotencyKey) e a preferência do Checkout Pro.
- * Devolve o link do Mercado Pago (init_point).
- *
- * Ainda NÃO reserva estoque no ERP (o Sólidus não tem API de reserva): a loja confere o
- * estoque antes de separar. Por isso o pagamento online fica em modo teste.
+ * Confere login e cadastro, recalcula o carrinho no servidor e cria o pedido (uma vez só
+ * por idempotencyKey). Usado pelos dois checkouts (Checkout Pro e o da própria loja).
  */
-export async function startMercadoPagoCheckout(input: { accessToken: string; items: CartLineInput[]; idempotencyKey: string }) {
+export async function openOrder(input: { accessToken: string; items: CartLineInput[]; idempotencyKey: string }, origem: CheckoutKind) {
   if (!onlinePaymentReady()) throw new CheckoutError(503, "indisponivel", "O pagamento pelo site ainda não está disponível. Envie o pedido pelo WhatsApp.");
 
   const signed = await customerFromAccessToken(input.accessToken);
   if (!signed) throw new CheckoutError(401, "login", "Entre na sua conta para pagar pelo site.");
-  const { customer } = signed;
-  if (missingCustomerFields(customer).length) {
+  if (missingCustomerFields(signed.customer).length) {
     throw new CheckoutError(422, "cadastro", "Complete seu cadastro (CPF, celular e endereço) em Sua conta antes de pagar.");
   }
 
@@ -49,12 +44,26 @@ export async function startMercadoPagoCheckout(input: { accessToken: string; ite
     },
   });
   if (existing && existing.customer.userId !== signed.userId) throw new CheckoutError(409, "conflito", "Tente de novo.");
-  const saved = existing?.events[0]?.payload as { init_point?: string } | undefined;
-  if (existing && saved?.init_point) return { initPoint: saved.init_point, orderNumber: existing.number };
-
-  const order = existing ?? (await createOrder(input, signed));
+  const order = existing ?? { ...(await createOrder(input, signed, origem)), events: [] };
   const intent = order.paymentIntents[0];
   if (!intent) throw new CheckoutError(500, "pedido", "Não foi possível abrir o pagamento agora. Tente de novo. (ref: pedido)");
+  return { order, intent, signed };
+}
+
+export type CheckoutKind = "mercado-pago-checkout-pro" | "checkout-da-loja";
+
+/**
+ * Checkout Pro: cria a preferência e devolve o link do Mercado Pago (init_point).
+ *
+ * Ainda NÃO reserva estoque no ERP (o Sólidus não tem API de reserva): a loja confere o
+ * estoque antes de separar. Por isso o pagamento online fica em modo teste.
+ */
+export async function startMercadoPagoCheckout(input: { accessToken: string; items: CartLineInput[]; idempotencyKey: string }) {
+  const { order, intent, signed } = await openOrder(input, "mercado-pago-checkout-pro");
+  const { customer } = signed;
+  const prisma = getPrisma();
+  const saved = order.events[0]?.payload as { init_point?: string } | undefined;
+  if (saved?.init_point) return { initPoint: saved.init_point, orderNumber: order.number };
 
   try {
     const pref = await createPreference(
@@ -85,7 +94,7 @@ export async function startMercadoPagoCheckout(input: { accessToken: string; ite
   }
 }
 
-async function createOrder(input: { items: CartLineInput[]; idempotencyKey: string }, signed: SignedInCustomer) {
+async function createOrder(input: { items: CartLineInput[]; idempotencyKey: string }, signed: SignedInCustomer, origem: CheckoutKind) {
   const { customer } = signed;
   const prisma = getPrisma();
 
@@ -162,7 +171,7 @@ async function createOrder(input: { items: CartLineInput[]; idempotencyKey: stri
           idempotencyKey: input.idempotencyKey,
           placedAt: new Date(),
           items: { create: items },
-          events: { create: { type: "order_placed", toStatus: "PLACED", payload: { origem: "site", pagamento: "mercado-pago-checkout-pro" } } },
+          events: { create: { type: "order_placed", toStatus: "PLACED", payload: { origem: "site", pagamento: origem } } },
           paymentIntents: {
             create: {
               provider: "MERCADO_PAGO",
@@ -173,7 +182,7 @@ async function createOrder(input: { items: CartLineInput[]; idempotencyKey: stri
             },
           },
         },
-        include: { items: true, paymentIntents: true },
+        include: { customer: { select: { userId: true } }, items: true, paymentIntents: true },
       });
     });
   } catch (error) {

@@ -86,3 +86,11 @@ recusa endereço local). Com `APP_URL` público em HTTPS os dois são ligados so
 - Estornos e cancelamentos registrados em `payment_transactions` e `order_events`.
 - Conciliação diária (a fazer): pagamentos aprovados × pedidos.
 - Desconto no Pix ainda depende de decisão da loja.
+
+## Checkout da própria loja (Checkout Transparente, Payment Brick) — 22/12/2026
+
+- Liga sozinho quando existe `NEXT_PUBLIC_MP_PUBLIC_KEY` (Public Key, pode ser pública). Sem ela, o carrinho continua no Checkout Pro.
+- Fluxo: carrinho → `POST /api/checkout/pedido` (cria o pedido com preço do servidor) → página `/pagamento/<pedido>` com o Payment Brick (Pix + cartão até 12x, cores da loja) → `POST /api/checkout/pedido/<pedido>/pagar` cria o pagamento em `/v1/payments` com o VALOR DO BANCO, token do cartão e chave de idempotência → Status Screen Brick (mostra o QR do Pix) e a página confere o pedido a cada 6 s até ficar pago.
+- Dados do cartão nunca passam pela loja (campos seguros do Mercado Pago). O webhook continua confirmando os pagamentos.
+- "12x sem juros" é configuração da CONTA do Mercado Pago (parcelamento sem juros, a loja absorve a taxa); o código só limita a 12 parcelas.
+- Pix dentro do site precisa de chave Pix cadastrada na conta do Mercado Pago (CNPJ em produção).

@@ -9,7 +9,7 @@ import { intentStatusFrom, methodFrom, orderPaymentStatusFrom, shouldApply } fro
  * URL de retorno) e atualiza o pedido. Avisos repetidos não mudam nada: cada situação do
  * pagamento grava uma linha única em payment_transactions.
  */
-export async function syncMercadoPagoPayment(paymentId: string, origin: "webhook" | "retorno") {
+export async function syncMercadoPagoPayment(paymentId: string, origin: "webhook" | "retorno" | "checkout") {
   if (!/^\d{1,20}$/.test(paymentId)) return null;
   const client = new MercadoPagoConfig({ accessToken: mpAccessToken(), options: { timeout: 10_000 } });
   const payment = await new Payment(client).get({ id: paymentId });
