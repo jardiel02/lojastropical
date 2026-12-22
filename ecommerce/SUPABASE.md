@@ -38,3 +38,9 @@ O cadastro, o login e a página "Sua conta" da nova loja usam o **Supabase Auth 
 - A loja precisa de `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (valores públicos). Sem eles, a página da conta mostra só o atendimento pelo WhatsApp (nada de login falso).
 - No painel do Supabase (Authentication → URL Configuration), cadastrar o endereço da loja como Site URL e `<endereço>/conta` em Redirect URLs quando ela for publicada.
 - Antes de abrir ao público: SMTP próprio (o e-mail padrão do Supabase envia poucas mensagens por hora) e os modelos de e-mail em português.
+
+## Netlify (loja nova)
+
+`DATABASE_URL` fica **sem senha**: `postgresql://postgres.<ref>@aws-0-sa-east-1.pooler.supabase.com:5432/postgres?schema=loja`
+(Session pooler). A senha vai à parte em `DATABASE_PASSWORD` (segredo); o servidor a codifica e junta ao endereço.
+Se a senha do banco for redefinida, atualize também o segredo `SUPABASE_DATABASE_URL` do GitHub (estoque de hora em hora).
