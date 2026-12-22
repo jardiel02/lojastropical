@@ -21,6 +21,13 @@ export function createPrismaClient(connectionString = process.env.DATABASE_URL):
     // Nunca repete o valor (tem a senha do banco)
     throw new Error(`DATABASE_URL inválida: precisa começar com postgresql:// (começa com "${connectionString.slice(0, 11).replace(/[^a-z:/]/gi, "?")}")`);
   }
+  // Senha à parte (DATABASE_PASSWORD): assim o endereço fica sem segredo e a senha pode ter
+  // qualquer caractere (é codificada aqui, sem o cliente precisar fazer percent-encoding).
+  const password = process.env.DATABASE_PASSWORD?.trim();
+  if (password && !parsed.password) {
+    parsed.password = encodeURIComponent(password);
+    connectionString = parsed.toString();
+  }
   const schema = parsed.searchParams.get("schema") ?? undefined;
   return new PrismaClient({ adapter: new PrismaPg({ connectionString }, schema ? { schema } : undefined) });
 }
