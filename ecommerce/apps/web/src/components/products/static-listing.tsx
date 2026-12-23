@@ -1,9 +1,8 @@
 "use client";
 
-import { Suspense, useEffect, useMemo } from "react";
+import { Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Product } from "@lojas-tropical/shared";
-import { SITE } from "@/lib/site";
 import { parseSearchParams } from "@/modules/catalog/query";
 import { searchProducts } from "@/modules/catalog/search";
 import { ListingView, type ListingSearchParams, type ListingViewProps } from "./listing-view";
@@ -44,20 +43,16 @@ function FilteredListing(props: Props) {
     return out;
   }, [params]);
   // A chave recria o formulário de filtros quando a URL muda
-  return <Listing key={params.toString()} {...props} searchParams={searchParams} setTitle />;
+  return <Listing key={params.toString()} {...props} searchParams={searchParams} />;
 }
 
-function Listing({ products, subgroups = [], title, action, searchParams, setTitle = false, ...view }: Props & { searchParams: ListingSearchParams; setTitle?: boolean }) {
+function Listing({ products, subgroups = [], title, action, searchParams, ...view }: Props & { searchParams: ListingSearchParams }) {
   const query = parseSearchParams(searchParams);
   const subgroup = subgroups.find((g) => g.name === query.subgroup);
   if (!subgroup) query.subgroup = undefined;
   // Fora da busca o texto não filtra o título; na busca ele vira "Resultados para"
   const isSearch = action === "/busca" && Boolean(query.text);
   const heading = isSearch ? `Resultados para “${query.text}”` : subgroup ? `${title}: ${subgroup.name}` : title;
-  const pageTitle = isSearch ? `Busca: ${query.text}` : heading;
-  useEffect(() => {
-    if (setTitle) document.title = `${pageTitle} | ${SITE.name}`;
-  }, [setTitle, pageTitle]);
 
   return (
     <ListingView

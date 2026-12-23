@@ -85,3 +85,9 @@ jobs:
           fi
           npx --yes wrangler@4.177.0 pages deploy out --project-name "$PROJETO" --branch main --commit-dirty=true
           curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -r '"Endereço no Cloudflare: https://" + .result.subdomain'
+          for d in lojastropicalmoveis.com.br www.lojastropicalmoveis.com.br; do
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/domains/$d")" = 404 ]; then
+              curl -s -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" -d "{\"name\":\"$d\"}" "$api/domains" | jq -c '.success, .errors'
+            fi
+            curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/domains/$d" | jq -r '.result | "\(.name): \(.status) \(.verification_data.error_message // "")"'
+          done
