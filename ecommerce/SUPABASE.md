@@ -42,5 +42,5 @@ O cadastro, o login e a página "Sua conta" da nova loja usam o **Supabase Auth 
 ## Netlify (loja nova)
 
 `DATABASE_URL` fica **sem senha**: `postgresql://postgres.<ref>@aws-0-sa-east-1.pooler.supabase.com:5432/postgres?schema=loja`
-(Session pooler, porta 5432). A senha vai à parte em `DATABASE_PASSWORD` (segredo); o servidor a codifica e junta ao endereço.
+(Session pooler, porta 5432). A senha vai à parte em `DATABASE_PASSWORD` (segredo, com o MESMO valor em Live app, Previews e Branches); o servidor a codifica e junta ao endereço.
 Se a senha do banco for redefinida, atualize também o segredo `SUPABASE_DATABASE_URL` do GitHub (estoque de hora em hora).
