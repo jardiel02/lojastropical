@@ -1,8 +1,11 @@
 # Lojas Tropical
 
-Site-catálogo da Lojas Tropical ("Mania de preços baixos").
+Loja online da Lojas Tropical ("Mania de preços baixos"), no ar em https://lojastropicalmoveis.com.br.
 
-- `index.html`: o site inteiro (produtos, fichas técnicas, departamentos).
-- `img/`: fotos dos produtos.
-- `estoque.js`: preço e estoque, gerado automaticamente do Sólidus Smart a cada 2 horas pela ação `.github/workflows/estoque.yml`.
-- O token da API fica só no segredo `SOLIDUS_TOKEN` do repositório (Settings → Secrets and variables → Actions). Nunca coloque o token em arquivos deste repositório.
+- `ecommerce/`: a loja (Next.js), publicada pela Netlify a partir deste branch (`netlify.toml` na raiz). Documentação em `ecommerce/`.
+- `img/`: fotos dos produtos, copiadas para a loja no build.
+- `politica-*.html` e `termos-de-uso.html`: texto oficial das políticas, lido pela loja no build.
+- Estoque e preços: `.github/workflows/ecommerce-estoque.yml` lê o Sólidus Smart de hora em hora e grava no banco da loja.
+- Tokens e senhas ficam só nos segredos do GitHub e nas variáveis da Netlify. Nunca neste repositório.
+
+O site antigo (HTML estático no GitHub Pages) foi substituído em 23/12/2026 e continua no histórico do Git.
