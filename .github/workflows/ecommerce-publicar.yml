@@ -52,6 +52,14 @@ jobs:
             ecommerce/apps/web/.fotos
           key: fotos-${{ hashFiles('img/**', 'ecommerce/apps/web/src/lib/static-images.ts', 'ecommerce/apps/web/scripts/build-static-images.mjs') }}
           restore-keys: fotos-
+      - name: Data de hoje
+        id: hoje
+        run: echo "dia=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      # O feed do Instagram é lido uma vez por dia (plano grátis do Behold); o resto vem do banco a cada vez
+      - uses: actions/cache@v4
+        with:
+          path: ecommerce/apps/web/.next/cache/fetch-cache
+          key: instagram-${{ steps.hoje.outputs.dia }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:generate
       - name: Montar a loja com os dados do banco

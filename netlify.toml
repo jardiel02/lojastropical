@@ -7,9 +7,9 @@
   base = "ecommerce/apps/web"
   command = "pnpm -w db:generate && pnpm --filter @lojas-tropical/web build"
   publish = ".next"
-  # Só pula o build quando nada mudou na loja nova (inclui packages/; caminhos relativos a ecommerce/apps/web).
-  # Sem commit anterior conhecido (primeiro build do branch, cache limpo ou histórico diferente), sempre constrói.
-  ignore = 'test -n "$CACHED_COMMIT_REF" && test "$CACHED_COMMIT_REF" != "$COMMIT_REF" && git cat-file -e "$CACHED_COMMIT_REF^{commit}" 2>/dev/null && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- ../.. ../../../netlify.toml'
+  # A loja publicada (main) fica no Cloudflare Pages (ecommerce/HOSPEDAGEM.md): aqui o main nunca constrói,
+  # porque cada publicação dele gasta 15 créditos. As prévias (grátis) constroem quando algo muda na loja.
+  ignore = 'test "$CONTEXT" = production || { test -n "$CACHED_COMMIT_REF" && test "$CACHED_COMMIT_REF" != "$COMMIT_REF" && git cat-file -e "$CACHED_COMMIT_REF^{commit}" 2>/dev/null && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- ../.. ../../../netlify.toml; }'
 
 [build.environment]
   NODE_VERSION = "22"
