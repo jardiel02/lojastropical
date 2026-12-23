@@ -54,6 +54,7 @@ test("links antigos com # levam para as novas páginas", async ({ page }) => {
 });
 
 test("API do carrinho ignora preço enviado pelo navegador e recusa entrada inválida", async ({ request }) => {
+  test.skip(Boolean(process.env.E2E_STATIC_URL), "a loja pronta não tem API: o carrinho calcula no navegador");
   const ok = await request.post("/api/cart/quote", { data: { items: [{ slug: "comoda-texas", color: null, qty: 1, priceCents: 1 }] } });
   expect(ok.status()).toBe(200);
   const body = await ok.json();
@@ -68,4 +69,16 @@ test("políticas migradas com links novos", async ({ page }) => {
   await page.goto("/politica-de-privacidade");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Política de Privacidade");
   await expect(page.locator('a[href$=".html"]')).toHaveCount(0);
+});
+
+test("filtros da URL: marca, preço, ordem e página", async ({ page }) => {
+  await page.goto("/busca?marca=moval&ordem=price-asc&estoque=1");
+  const total = async () => Number((await page.getByRole("status").first().textContent())?.split(" ")[0]);
+  await expect.poll(total).toBeLessThan(112);
+  expect(await total()).toBeGreaterThan(0);
+  for (const name of await page.getByRole("article").getByRole("heading").allTextContents()) expect(name).toMatch(/Moval/i);
+  await page.goto("/busca?pagina=2");
+  await expect(page.locator('[aria-current="page"]', { hasText: /^2$/ })).toBeVisible();
+  await page.getByRole("link", { name: "‹ Anterior" }).click();
+  await expect(page.locator('[aria-current="page"]', { hasText: /^1$/ })).toBeVisible();
 });

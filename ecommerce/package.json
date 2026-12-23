@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "pnpm --filter @lojas-tropical/web dev",
     "build": "pnpm --filter @lojas-tropical/web build",
+    "build:static": "pnpm --filter @lojas-tropical/web build:static",
     "start": "pnpm --filter @lojas-tropical/web start",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",

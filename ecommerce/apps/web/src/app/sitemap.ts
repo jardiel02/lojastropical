@@ -4,6 +4,8 @@ import { SITE } from "@/lib/site";
 import { catalog } from "@/modules/catalog";
 import { LEGAL_PAGES } from "@/modules/legal";
 
+export const dynamic = "force-static";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, categories, brands] = await Promise.all([catalog.listProducts(), catalog.listCategories(), catalog.listBrands()]);
   const url = (path: string) => new URL(path, SITE.url).toString();

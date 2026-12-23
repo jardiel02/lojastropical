@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { CartLineInput } from "@/modules/cart/schema";
 import type { CartQuote } from "@/modules/cart/pricing";
+import { requestQuote } from "@/modules/cart/request-quote";
 import { cartStore } from "./cart-store";
 
 export { cartReducer } from "./cart-store";
@@ -30,20 +31,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [lastQuote, setLastQuote] = useState<CartQuote | null>(null);
   const [quoteError, setQuoteError] = useState(false);
 
-  // Preços e disponibilidade vêm do servidor a cada mudança do carrinho
+  // Preços e disponibilidade vêm do catálogo publicado a cada mudança do carrinho
   useEffect(() => {
     if (!lines.length) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch("/api/cart/quote", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ items: lines }),
-          signal: controller.signal,
-        });
-        if (!res.ok) throw new Error(String(res.status));
-        const data = (await res.json()) as CartQuote;
+        const data = await requestQuote(lines, controller.signal);
         setLastQuote(data);
         setQuoteError(false);
         // Produto que saiu do catálogo some do carrinho

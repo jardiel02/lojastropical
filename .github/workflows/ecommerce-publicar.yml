@@ -1,0 +1,88 @@
+name: E-commerce (publicar loja no Cloudflare)
+
+# Monta a loja pronta (só arquivos, compra pelo WhatsApp) com preço e estoque do banco e publica
+# no Cloudflare Pages. Roda depois de cada atualização de estoque e quando a loja muda no main.
+# Ver ecommerce/HOSPEDAGEM.md.
+on:
+  workflow_run:
+    workflows: ["E-commerce (estoque por loja)"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ["ecommerce/**", "img/**", "*.html", ".github/workflows/ecommerce-publicar.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ecommerce-publicar
+  cancel-in-progress: false
+
+env:
+  PROJETO: lojastropical
+
+jobs:
+  publicar:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ecommerce
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: ecommerce/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: ecommerce/pnpm-lock.yaml
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ecommerce/apps/web/public/fotos
+            ecommerce/apps/web/.fotos
+          key: fotos-${{ hashFiles('img/**', 'ecommerce/apps/web/src/lib/static-images.ts', 'ecommerce/apps/web/scripts/build-static-images.mjs') }}
+          restore-keys: fotos-
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - name: Montar a loja com os dados do banco
+        run: pnpm build:static
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+          CATALOG_SOURCE: database
+          NEXT_PUBLIC_SITE_URL: https://lojastropicalmoveis.com.br
+          NEXT_PUBLIC_ALLOW_INDEXING: "true"
+          NEXT_PUBLIC_MP_CHECKOUT_ENABLED: "false"
+      - name: Conferir antes de publicar
+        working-directory: ecommerce/apps/web/out
+        run: |
+          node -e '
+            const p = JSON.parse(require("fs").readFileSync("catalogo.json", "utf8"));
+            const price = p.filter((x) => x.cashPriceCents || x.manualInstallmentCents).length;
+            const stock = p.filter((x) => x.stockQuantity > 0).length;
+            console.log(`${p.length} produtos, ${price} com preço, ${stock} em estoque`);
+            if (p.length < 80 || price < p.length * 0.8 || stock < p.length * 0.3) { console.error("::error::catálogo suspeito, nada foi publicado"); process.exit(1); }
+          '
+          for f in index.html busca.html conta.html 404.html departamento/moveis.html sitemap.xml _headers; do test -s "$f" || { echo "::error::falta $f"; exit 1; }; done
+      - name: Publicar no Cloudflare Pages
+        working-directory: ecommerce/apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::falta o segredo CLOUDFLARE_API_TOKEN no GitHub"; exit 1; fi
+          contas=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts)
+          CLOUDFLARE_ACCOUNT_ID=$(echo "$contas" | jq -r '.result[0].id // empty')
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::error::a chave não alcança nenhuma conta do Cloudflare"; echo "$contas" | jq -c '.errors'; exit 1; fi
+          export CLOUDFLARE_ACCOUNT_ID
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJETO"
+          if [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api")" = 404 ]; then
+            npx --yes wrangler@4.177.0 pages project create "$PROJETO" --production-branch main
+          fi
+          npx --yes wrangler@4.177.0 pages deploy out --project-name "$PROJETO" --branch main --commit-dirty=true
+          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -r '"Endereço no Cloudflare: https://" + .result.subdomain'

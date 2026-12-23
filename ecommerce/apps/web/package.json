@@ -9,6 +9,7 @@
     "prebuild": "node scripts/sync-legacy-images.mjs",
     "dev": "next dev --port 3000",
     "build": "next build",
+    "build:static": "node scripts/sync-legacy-images.mjs && node scripts/build-static-images.mjs && NEXT_PUBLIC_STATIC_SITE=true next build && cp static-site/_headers out/",
     "start": "next start --port 3000",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

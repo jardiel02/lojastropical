@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { BrandFacet, ParsedProductQuery } from "@/modules/catalog";
-import { SORT_OPTIONS } from "@/modules/catalog";
+import { SORT_OPTIONS, type ParsedProductQuery } from "@/modules/catalog/query";
+import type { BrandFacet } from "@/modules/catalog/search";
 
 /**
  * Filtros como formulário GET: funcionam sem JavaScript, geram URLs compartilháveis
