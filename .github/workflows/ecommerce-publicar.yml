@@ -22,6 +22,8 @@ concurrency:
 
 env:
   PROJETO: lojastropical
+  # Número da conta (não é segredo; aparece no endereço do painel do Cloudflare)
+  CLOUDFLARE_ACCOUNT_ID: 5e361cf9ab417604f8b5875f659f9df6
 
 jobs:
   publicar:
@@ -77,10 +79,6 @@ jobs:
           WRANGLER_SEND_METRICS: "false"
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::falta o segredo CLOUDFLARE_API_TOKEN no GitHub"; exit 1; fi
-          contas=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts)
-          CLOUDFLARE_ACCOUNT_ID=$(echo "$contas" | jq -r '.result[0].id // empty')
-          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::error::a chave não alcança nenhuma conta do Cloudflare"; echo "$contas" | jq -c '.errors'; exit 1; fi
-          export CLOUDFLARE_ACCOUNT_ID
           api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJETO"
           if [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api")" = 404 ]; then
             npx --yes wrangler@4.177.0 pages project create "$PROJETO" --production-branch main
