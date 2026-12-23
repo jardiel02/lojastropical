@@ -15,6 +15,17 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
+  // Endereços do site anterior que ainda podem estar no Google ou em links compartilhados
+  async redirects() {
+    return [
+      { source: "/index.html", destination: "/", permanent: true },
+      {
+        source: "/:page(politica-de-privacidade|politica-de-cookies|politica-de-trocas-e-reembolso|termos-de-uso).html",
+        destination: "/:page",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

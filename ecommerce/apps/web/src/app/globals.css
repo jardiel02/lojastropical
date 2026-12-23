@@ -131,3 +131,9 @@
 .legal .lt-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .legal .lt-enviar { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 20px; border-radius: 12px; background: var(--buy); color: #fff; text-decoration: none; font-weight: 700; }
 @media (max-width: 560px) { .legal .lt-dados dl { grid-template-columns: 1fr; } }
+
+/* Balanço do mascote do sol no botão do WhatsApp */
+@keyframes sol-balanca {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
