@@ -58,6 +58,7 @@ export async function payOrder(input: { accessToken: string; orderId: string; fo
       form: input.form,
       customer: { email: signed.email, name: signed.customer.nome, cpf: signed.customer.cpf },
       appUrl: appUrl(),
+      testPayerEmail: process.env.MP_TEST_PAYER_EMAIL,
     });
   } catch (error) {
     if (error instanceof PaymentFormError) throw new CheckoutError(422, "formulario", error.message);

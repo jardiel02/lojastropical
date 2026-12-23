@@ -56,4 +56,8 @@ describe("rejectionMessage", () => {
   it("tem mensagem padrão", () => {
     expect(rejectionMessage(undefined)).toMatch(/não foi aprovado/);
   });
+  it("em teste usa o e-mail do comprador de teste no lugar do cadastro", () => {
+    const body = buildPaymentBody({ ...base, testPayerEmail: "test_user_1@testuser.com", form: brickFormSchema.parse({ payment_method_id: "pix" }) });
+    expect(body.payer.email).toBe("test_user_1@testuser.com");
+  });
 });

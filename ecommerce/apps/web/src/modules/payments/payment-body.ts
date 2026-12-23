@@ -33,6 +33,11 @@ export type PaymentBodyInput = {
   /** Cadastro do cliente: vale mais que o digitado no formulário. */
   customer: { email: string; name: string | null; cpf: string | null };
   appUrl: string;
+  /**
+   * Só em teste (MP_TEST_PAYER_EMAIL): com credenciais de teste o Mercado Pago recusa pagador real
+   * ("Unauthorized use of live credentials"); o pagador precisa ser um usuário de teste.
+   */
+  testPayerEmail?: string;
   /** Agora (para o prazo do Pix). */
   now?: Date;
 };
@@ -54,7 +59,7 @@ export function buildPaymentBody(input: PaymentBodyInput) {
   const [firstName, ...rest] = (customer.name ?? "").trim().split(/\s+/);
   const cpf = digits(customer.cpf ?? "") || digits(form.payer?.identification?.number ?? "");
   const payer = {
-    email: customer.email || form.payer?.email || "",
+    email: input.testPayerEmail?.trim() || customer.email || form.payer?.email || "",
     ...(firstName ? { first_name: firstName } : {}),
     ...(rest.length ? { last_name: rest.join(" ") } : {}),
     ...(cpf ? { identification: { type: "CPF", number: cpf } } : {}),
