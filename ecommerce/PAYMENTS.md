@@ -94,3 +94,6 @@ recusa endereço local). Com `APP_URL` público em HTTPS os dois são ligados so
 - Dados do cartão nunca passam pela loja (campos seguros do Mercado Pago). O webhook continua confirmando os pagamentos.
 - "12x sem juros" é configuração da CONTA do Mercado Pago (parcelamento sem juros, a loja absorve a taxa); o código só limita a 12 parcelas.
 - Pix dentro do site precisa de chave Pix cadastrada na conta do Mercado Pago (CNPJ em produção).
+- Credenciais: este checkout usa a API de Payments (`/v1/payments`), que só aceita credenciais de teste no formato `TEST-`. As `APP_USR-` de teste (Checkout Pro / Orders) dão "401 Unauthorized use of live credentials". Por isso há uma aplicação própria no Mercado Pago ("Lojas Tropical Checkout Loja", Checkout Transparente). `NEXT_PUBLIC_MP_PUBLIC_KEY` e `MP_ACCESS_TOKEN` na Netlify vêm dela, com o MESMO valor em Live app, Previews e Branches.
+- O Mercado Pago avisa que a API de Payments será descontinuada: antes de abrir ao público, migrar para a API de Orders.
+- Cartões de teste atuais (validade 11/30, CVV 123, titular APRO, CPF 12345678909): Mastercard 5480 8328 0103 3311, Visa 4235 6477 2802 5682.
