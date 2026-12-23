@@ -1,5 +1,4 @@
 # Hospedagem da loja nova (Next.js em ecommerce/) na Netlify.
-# O site antigo (index.html na raiz) continua no GitHub Pages e ignora este arquivo.
 # Variáveis ficam no painel da Netlify (Project configuration > Environment variables), nunca no Git:
 #   DATABASE_URL (Session pooler do Supabase São Paulo, terminando em ?schema=loja)
 #   CATALOG_SOURCE=database · NEXT_PUBLIC_SITE_URL=<endereço da loja>
@@ -9,7 +8,8 @@
   command = "pnpm -w db:generate && pnpm --filter @lojas-tropical/web build"
   publish = ".next"
   # Só pula o build quando nada mudou na loja nova (inclui packages/; caminhos relativos a ecommerce/apps/web).
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ../.. ../../../netlify.toml"
+  # Sem commit anterior conhecido (primeiro build do branch, cache limpo ou histórico diferente), sempre constrói.
+  ignore = 'test -n "$CACHED_COMMIT_REF" && test "$CACHED_COMMIT_REF" != "$COMMIT_REF" && git cat-file -e "$CACHED_COMMIT_REF^{commit}" 2>/dev/null && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- ../.. ../../../netlify.toml'
 
 [build.environment]
   NODE_VERSION = "22"
