@@ -1,0 +1,59 @@
+name: E-commerce (teste da loja com o banco)
+
+# Monta a loja lendo o banco de verdade (SOMENTE LEITURA) e abre várias cópias do servidor ao
+# mesmo tempo, como a Netlify faz. Rodar à mão antes de publicar mudanças na leitura do banco.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ecommerce
+    env:
+      DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+      CATALOG_SOURCE: DATABASE
+      NEXT_PUBLIC_MP_CHECKOUT_ENABLED: "false"
+      NEXT_PUBLIC_SITE_URL: https://lojastropicalmoveis.com.br
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: ecommerce/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: ecommerce/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - run: pnpm build
+      - name: Abrir 8 cópias e consultar todas ao mesmo tempo
+        working-directory: ecommerce/apps/web
+        run: |
+          for p in $(seq 3001 3008); do pnpm exec next start --port "$p" > "/tmp/loja-$p.log" 2>&1 & done
+          for p in $(seq 3001 3008); do curl -s -o /dev/null --retry 30 --retry-delay 1 --retry-connrefused "http://localhost:$p/favicon.ico"; done
+          pedir() { curl -s -o /dev/null -m 30 -w "%{http_code} $1\n" "$1"; }
+          export -f pedir
+          rodada() {
+            for p in $(seq 3001 3008); do
+              for u in "/busca?q=sofa" /marca/telasul /departamento/moveis /departamento/estofados; do echo "http://localhost:$p$u"; done
+            done | xargs -P 32 -I{} bash -c 'pedir "{}"'
+          }
+          rodada > /tmp/r.txt
+          sleep 65 # passa do minuto de cache: todas leem o banco de novo
+          rodada >> /tmp/r.txt
+          curl -s -o /tmp/q.json -w "%{http_code} cotacao do carrinho\n" -X POST -H 'content-type: application/json' \
+            -d '{"items":[{"slug":"moval-aruba","color":null,"qty":1}]}' http://localhost:3001/api/cart/quote >> /tmp/r.txt
+          head -c 400 /tmp/q.json; echo
+          cut -d' ' -f1 /tmp/r.txt | sort | uniq -c
+          if grep -v '^200 ' /tmp/r.txt; then
+            grep -hE "Error|EMAX|code:" /tmp/loja-*.log | sort | uniq -c | head -20
+            exit 1
+          fi
+          if grep -l "usando a última leitura" /tmp/loja-*.log; then echo "::error::houve falha de leitura do banco"; exit 1; fi
