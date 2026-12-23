@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       confirmar:
-        description: 'Digite "aplicar" para criar/atualizar as tabelas e carregar o catálogo'
+        description: '"aplicar" cria/atualiza as tabelas e carrega o catálogo; "migrar" só aplica as migrações pendentes'
         required: true
   push:
     paths: [".github/workflows/ecommerce-db.yml"] # só registra o workflow; o job abaixo não roda em push
@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   aplicar:
-    if: github.event_name == 'workflow_dispatch' && inputs.confirmar == 'aplicar'
+    if: github.event_name == 'workflow_dispatch' && (inputs.confirmar == 'aplicar' || inputs.confirmar == 'migrar')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -53,8 +53,11 @@ jobs:
       - name: Migrações pendentes
         run: pnpm db:migrate
       - name: Catálogo (seed idempotente)
+        if: inputs.confirmar == 'aplicar'
         run: pnpm db:seed
       - name: Conferir catálogo do banco com o retrato atual
+        if: inputs.confirmar == 'aplicar'
         run: pnpm db:check
       - name: Cadastro de clientes (tabela public.clientes, RLS e gatilho do cadastro)
+        if: inputs.confirmar == 'aplicar'
         run: pnpm --filter @lojas-tropical/database exec tsx scripts/apply-sql.ts ../../supabase/clientes.sql
