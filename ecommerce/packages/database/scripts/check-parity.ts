@@ -14,6 +14,12 @@ if (erpSynced) {
   console.log("Sincronização com o Sólidus já rodou: preço e estoque ficam fora da comparação");
   for (const list of [db.products, json.products]) for (const p of list) Object.assign(p, { cashPriceCents: null, stockQuantity: null });
 }
+// Produtos, marcas e departamentos criados depois por migrações (ex.: 20261224180000_produtos_com_foto_nova)
+// não estão no retrato: a comparação vale só para o que veio do site original.
+for (const key of ["categories", "brands", "products"] as const) {
+  const known = new Set((json[key] as { slug: string }[]).map((x) => x.slug));
+  (db as Record<string, unknown>)[key] = (db[key] as { slug: string }[]).filter((x) => known.has(x.slug));
+}
 let diffs = 0;
 for (const key of ["categories", "brands", "branches", "products"] as const) {
   const same = isDeepStrictEqual(db[key], json[key]);
