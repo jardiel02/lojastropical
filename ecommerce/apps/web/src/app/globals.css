@@ -92,6 +92,13 @@
   margin-inline: auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
+  /* Telas de computador: margem lateral cresce com a tela (notebook fica com respiro,
+     monitor grande chega ao limite de 1600px) */
+  @media (min-width: 1024px) {
+    max-width: calc(1568px + 10vw);
+    padding-left: max(16px, 5vw);
+    padding-right: max(16px, 5vw);
+  }
 }
 @utility eyebrow {
   display: block;
