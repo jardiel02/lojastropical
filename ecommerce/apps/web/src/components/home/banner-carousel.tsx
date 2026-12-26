@@ -14,7 +14,7 @@ function BannerPicture({ banner, eager }: { banner: Banner; eager: boolean }) {
   const { props: desktop } = getImageProps({ ...common, ...banner.desktop, quality: 80 });
   const { props: mobile } = getImageProps({ ...common, ...banner.mobile, quality: 80 });
   return (
-    <picture className="mx-auto block max-w-[620px] min-[861px]:max-w-none">
+    <picture className="mx-auto block w-full max-w-[620px] min-[861px]:max-w-none">
       <source media="(min-width: 861px)" srcSet={desktop.srcSet} width={banner.desktop.width} height={banner.desktop.height} />
       <source srcSet={mobile.srcSet} width={banner.mobile.width} height={banner.mobile.height} />
       {/* eslint-disable-next-line jsx-a11y/alt-text -- alt vem de getImageProps */}
@@ -36,7 +36,7 @@ function BannerCopy({ banner: b }: { banner: Banner }) {
     light: "text-[clamp(25px,6vw,38px)]",
   }[b.theme];
   return (
-    <span className={cn("block px-6 pt-1 pb-8 text-center max-[860px]:block min-[861px]:sr-only", b.theme === "light" && "px-0 pb-0", box)}>
+    <span className={cn("block px-6 pt-1 pb-8 text-center max-[860px]:block min-[861px]:sr-only", b.theme === "light" && "px-0 pb-0", b.mobileTextInArt && "sr-only", box)}>
       <span className={cn("block font-[Arial,Helvetica,sans-serif] leading-[1.1] font-bold tracking-[-.035em]", h2)}>
         {b.headingLines.map((line, li) => (
           <span key={li} className="block">
@@ -110,13 +110,30 @@ export function BannerCarousel({ banners }: { banners: Banner[] }) {
             aria-hidden={i !== current}
             inert={i !== current}
             className={cn(
-              "[grid-area:1/1] min-w-0 transition-[opacity,visibility] duration-350 motion-reduce:transition-none",
+              "relative overflow-hidden [grid-area:1/1] min-w-0 transition-[opacity,visibility] duration-350 motion-reduce:transition-none",
               i === current ? "visible z-[1] opacity-100" : "invisible pointer-events-none opacity-0",
               b.id === "praticidade" && "bg-[#f6e9db]",
               b.id === "casa-completa" && "bg-[#f5f5f5]",
             )}
           >
-            <Link href={b.href} className="relative mx-auto block max-w-[1920px] focus-visible:outline-offset-[-4px]">
+            {b.mobileTextInArt && (
+              // No celular os outros banners são mais altos (texto embaixo): fundo desfocado com a própria arte e a arte centralizada
+              // eslint-disable-next-line @next/next/no-img-element -- só decorativo, desfocado
+              <img
+                src={b.mobile.src}
+                alt=""
+                aria-hidden
+                loading="lazy"
+                className="pointer-events-none absolute inset-0 size-full scale-110 object-cover opacity-70 blur-2xl min-[861px]:hidden"
+              />
+            )}
+            <Link
+              href={b.href}
+              className={cn(
+                "relative mx-auto block max-w-[1920px] focus-visible:outline-offset-[-4px]",
+                b.mobileTextInArt && "max-[860px]:flex max-[860px]:h-full max-[860px]:items-center",
+              )}
+            >
               <BannerPicture banner={b} eager={i === 0} />
               <BannerCopy banner={b} />
             </Link>
@@ -124,10 +141,10 @@ export function BannerCarousel({ banners }: { banners: Banner[] }) {
         ))}
         {count > 1 && (
           <>
-            <button type="button" className={cn(arrow, "left-2 min-[861px]:left-3")} aria-label="Banner anterior" onClick={() => show(current - 1, true)}>
+            <button type="button" className={cn(arrow, "left-2 min-[861px]:left-3", banners[current]?.mobileTextInArt && "top-1/2")} aria-label="Banner anterior" onClick={() => show(current - 1, true)}>
               <ChevronLeft aria-hidden className="size-6" strokeWidth={2.5} />
             </button>
-            <button type="button" className={cn(arrow, "right-2 min-[861px]:right-3")} aria-label="Próximo banner" onClick={() => show(current + 1, true)}>
+            <button type="button" className={cn(arrow, "right-2 min-[861px]:right-3", banners[current]?.mobileTextInArt && "top-1/2")} aria-label="Próximo banner" onClick={() => show(current + 1, true)}>
               <ChevronRight aria-hidden className="size-6" strokeWidth={2.5} />
             </button>
           </>
