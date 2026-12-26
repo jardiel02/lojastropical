@@ -1,6 +1,7 @@
 import { BannerCarousel } from "@/components/home/banner-carousel";
 import { BrandGrid } from "@/components/home/brand-grid";
 import { CategoryShortcuts } from "@/components/home/category-shortcuts";
+import { Showcase, type ShowcaseData } from "@/components/home/showcase";
 import { InstagramStrip } from "@/components/home/instagram-strip";
 import { SocialLinks } from "@/components/home/social-links";
 import { StoreList } from "@/components/home/store-list";
@@ -32,6 +33,79 @@ const CATEGORY_IMAGE: Record<string, string> = {
   Malas: "p9987-01-branco.jpg",
 };
 
+// Vitrines com abas. Capa: troque o arquivo em img/ (vitrine-*.jpg) quando houver a imagem própria.
+type TabDef = { name: string; categories: string[]; match?: RegExp; brand?: string; search: string };
+const SHOWCASES: (Omit<ShowcaseData, "tabs"> & { tabs: TabDef[] })[] = [
+  {
+    id: "moveis",
+    eyebrow: "É pra renovar a casa",
+    title: "Linha completa de Móveis",
+    coverTitle: "Móveis",
+    cover: "p5992-01-ambientada.jpg",
+    color: "#c3101a",
+    tabs: [
+      { name: "Quarto", categories: ["Guarda-roupas", "Móveis"], match: /guarda|roupeiro|c[oô]moda|cabeceira|penteadeira|sapateira|ber[cç]o/i, search: "guarda-roupa" },
+      { name: "Sala", categories: ["Móveis"], match: /rack|painel|home|estante|centro/i, search: "rack" },
+      { name: "Cozinha", categories: ["Móveis"], match: /cozinha|arm[aá]rio|balc[aã]o|paneleiro|fruteira/i, search: "cozinha" },
+      { name: "Escritório", categories: ["Móveis"], match: /computador|escrivaninha|escrit/i, search: "mesa" },
+    ],
+  },
+  {
+    id: "eletro",
+    eyebrow: "Praticidade no dia a dia",
+    title: "Eletrodomésticos para sua casa",
+    coverTitle: "Eletrodomésticos",
+    cover: "p4824-01-ambientada.jpg",
+    color: "#1f7a34",
+    tabs: [
+      { name: "Fogões", categories: ["Eletrodomésticos"], match: /fog[aã]o|cooktop/i, search: "fogão" },
+      { name: "Geladeiras", categories: ["Eletrodomésticos"], match: /geladeira|refrigerador/i, search: "geladeira" },
+      { name: "Lavadoras", categories: ["Eletrodomésticos"], match: /lavar|lavadora|tanquinho/i, search: "lavar" },
+      { name: "Freezers", categories: ["Eletrodomésticos"], match: /freezer/i, search: "freezer" },
+      { name: "Ar-condicionado", categories: ["Eletrodomésticos"], match: /condicionad/i, search: "ar condicionado" },
+    ],
+  },
+  {
+    id: "tv-audio",
+    eyebrow: "Imagem e som excelentes!",
+    title: "TVs e Áudio",
+    coverTitle: "TV e Áudio",
+    cover: "p7973-01-ambientada.jpg",
+    color: "#c3101a",
+    tabs: [
+      { name: "Smart TVs", categories: ["Áudio e Vídeo"], match: /\btv\b/i, search: "tv" },
+      { name: "Caixas de som", categories: ["Áudio e Vídeo"], match: /caixa/i, search: "caixa" },
+    ],
+  },
+  {
+    id: "celulares",
+    eyebrow: "Tecnologia na palma da mão",
+    title: "Smartphones",
+    coverTitle: "Smartphones",
+    cover: "p541-01-branco.jpg",
+    color: "#c3101a",
+    tabs: [
+      { name: "Xiaomi", categories: ["Áudio e Vídeo"], match: /celular/i, brand: "Xiaomi", search: "celular" },
+      { name: "Samsung", categories: ["Áudio e Vídeo"], match: /celular/i, brand: "Samsung", search: "celular" },
+    ],
+  },
+  {
+    id: "portateis",
+    eyebrow: "Ajuda na cozinha",
+    title: "Eletroportáteis",
+    coverTitle: "Eletroportáteis",
+    cover: "p1089-02-branco.jpg",
+    color: "#1f7a34",
+    tabs: [
+      { name: "Air fryer", categories: ["Eletroportáteis"], match: /fritadeira|air ?fryer/i, search: "fritadeira" },
+      { name: "Liquidificadores", categories: ["Eletroportáteis"], match: /liquidificador/i, search: "liquidificador" },
+      { name: "Batedeiras", categories: ["Eletroportáteis"], match: /batedeira/i, search: "batedeira" },
+      { name: "Panelas elétricas", categories: ["Eletroportáteis"], match: /panela|arroz/i, search: "panela" },
+      { name: "Sanduicheiras", categories: ["Eletroportáteis"], match: /sanduicheira|grill/i, search: "sanduicheira" },
+    ],
+  },
+];
+
 export default async function HomePage() {
   const [products, categories, brands, branches, hex, instagram] = await Promise.all([
     catalog.listProducts(),
@@ -52,6 +126,20 @@ export default async function HomePage() {
     return first ? [{ slug: c.slug, name: c.name, image: CATEGORY_IMAGE[c.name] ?? first.images[0]! }] : [];
   });
 
+  const showcases: ShowcaseData[] = SHOWCASES.map((sc) => ({
+    ...sc,
+    tabs: sc.tabs
+      .map((t) => ({
+        name: t.name,
+        href: `/busca?q=${encodeURIComponent(t.search)}`,
+        products: ordered
+          .filter((p) => t.categories.includes(p.category) && (!t.match || t.match.test(p.name)) && (!t.brand || p.brand === t.brand))
+          .slice(0, 12)
+          .map((p) => toCardProduct(p, hex)),
+      }))
+      .filter((t) => t.products.length > 0),
+  })).filter((sc) => sc.tabs.length > 0);
+
   return (
     <>
       <h1 className="sr-only">Lojas Tropical — móveis e eletrodomésticos</h1>
@@ -64,6 +152,10 @@ export default async function HomePage() {
           <CategoryShortcuts items={shortcuts} />
         </div>
       </section>
+
+      {showcases.map((sc) => (
+        <Showcase key={sc.id} data={sc} />
+      ))}
 
       <section className="py-11" aria-labelledby="titulo-catalogo">
         <div className="wrap">
