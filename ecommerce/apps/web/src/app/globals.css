@@ -88,7 +88,7 @@
   &::-webkit-scrollbar { display: none; }
 }
 @utility wrap {
-  max-width: 1200px;
+  max-width: 1600px;
   margin-inline: auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));

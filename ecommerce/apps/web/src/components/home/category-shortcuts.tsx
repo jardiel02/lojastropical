@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+import type React from "react";
 
 export type CategoryShortcut = { slug: string; name: string; image: string };
 
 /** Faixa "Navegue por categorias": um quadro com a foto de um produto para cada departamento. */
 export function CategoryShortcuts({ items }: { items: CategoryShortcut[] }) {
   return (
-    <ul className="flex snap-x gap-3 overflow-x-auto pb-2 min-[861px]:grid min-[861px]:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] min-[861px]:gap-5 min-[861px]:overflow-visible">
+    <ul style={{ "--n": items.length } as React.CSSProperties} className="flex snap-x gap-3 overflow-x-auto pb-2  min-[861px]:grid min-[861px]:grid-cols-[repeat(var(--n),minmax(0,1fr))] min-[861px]:gap-4 min-[861px]:overflow-visible">
       {items.map((c) => (
         <li key={c.slug} className="w-[140px] shrink-0 snap-start min-[861px]:w-auto">
           <Link href={`/departamento/${c.slug}`} className="group flex flex-col items-center gap-2.5 text-center" aria-label={`Ver ${c.name}`}>
