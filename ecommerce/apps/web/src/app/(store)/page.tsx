@@ -41,7 +41,7 @@ const SHOWCASES: (Omit<ShowcaseData, "tabs"> & { tabs: TabDef[] })[] = [
     eyebrow: "É pra renovar a casa",
     title: "Linha completa de Móveis",
     coverTitle: "Móveis",
-    cover: "p5992-01-ambientada.jpg",
+    cover: "vitrine-moveis.jpg",
     color: "#c3101a",
     tabs: [
       { name: "Quarto", categories: ["Guarda-roupas", "Móveis"], match: /guarda|roupeiro|c[oô]moda|cabeceira|penteadeira|sapateira|ber[cç]o/i, search: "guarda-roupa" },
@@ -55,7 +55,7 @@ const SHOWCASES: (Omit<ShowcaseData, "tabs"> & { tabs: TabDef[] })[] = [
     eyebrow: "Praticidade no dia a dia",
     title: "Eletrodomésticos para sua casa",
     coverTitle: "Eletrodomésticos",
-    cover: "p4824-01-ambientada.jpg",
+    cover: "vitrine-eletrodomesticos.jpg",
     color: "#1f7a34",
     tabs: [
       { name: "Fogões", categories: ["Eletrodomésticos"], match: /fog[aã]o|cooktop/i, search: "fogão" },
@@ -70,7 +70,7 @@ const SHOWCASES: (Omit<ShowcaseData, "tabs"> & { tabs: TabDef[] })[] = [
     eyebrow: "Imagem e som excelentes!",
     title: "TVs e Áudio",
     coverTitle: "TV e Áudio",
-    cover: "p7973-01-ambientada.jpg",
+    cover: "vitrine-tv-audio.jpg",
     color: "#c3101a",
     tabs: [
       { name: "Smart TVs", categories: ["Áudio e Vídeo"], match: /\btv\b/i, search: "tv" },
@@ -82,7 +82,7 @@ const SHOWCASES: (Omit<ShowcaseData, "tabs"> & { tabs: TabDef[] })[] = [
     eyebrow: "Tecnologia na palma da mão",
     title: "Smartphones",
     coverTitle: "Smartphones",
-    cover: "p541-01-branco.jpg",
+    cover: "vitrine-smartphones.jpg",
     color: "#c3101a",
     tabs: [
       { name: "Xiaomi", categories: ["Áudio e Vídeo"], match: /celular/i, brand: "Xiaomi", search: "celular" },
@@ -94,7 +94,7 @@ const SHOWCASES: (Omit<ShowcaseData, "tabs"> & { tabs: TabDef[] })[] = [
     eyebrow: "Ajuda na cozinha",
     title: "Eletroportáteis",
     coverTitle: "Eletroportáteis",
-    cover: "p1089-02-branco.jpg",
+    cover: "vitrine-eletroportateis.jpg",
     color: "#1f7a34",
     tabs: [
       { name: "Air fryer", categories: ["Eletroportáteis"], match: /fritadeira|air ?fryer/i, search: "fritadeira" },

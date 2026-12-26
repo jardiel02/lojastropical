@@ -90,7 +90,7 @@ export function Showcase({ data }: { data: ShowcaseData }) {
             className="relative block h-48 overflow-hidden rounded-[22px] bg-white min-[861px]:h-auto min-[861px]:min-h-[440px]"
             aria-label={`Ver ${tab.name} em ${data.coverTitle}`}
           >
-            <Image src={`/img/${data.cover}`} alt="" fill sizes="(max-width: 860px) 100vw, 330px" className="object-cover" />
+            <Image src={`/img/${data.cover}`} alt="" fill sizes="(max-width: 860px) 100vw, 330px" className="object-cover object-[50%_72%] min-[861px]:object-bottom" />
             <span
               className="absolute inset-x-0 top-0 flex h-[34%] items-start justify-center pt-[6%] [clip-path:ellipse(85%_100%_at_50%_0)] min-[861px]:h-[26%]"
               style={{ background: data.color }}
