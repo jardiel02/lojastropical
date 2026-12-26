@@ -15,6 +15,9 @@ import { isOutOfStock } from "@lojas-tropical/shared";
 
 export const revalidate = 3600;
 
+// Departamentos que não aparecem na faixa "Navegue por categorias" (pedido do Jardiel, 26/12)
+const HIDDEN_SHORTCUTS = new Set(["Utilidades"]);
+
 // Foto de cada departamento na faixa "Navegue por categorias" (sem foto aqui, usa a capa do 1º produto)
 const CATEGORY_IMAGE: Record<string, string> = {
   "Guarda-roupas": "p5845-03-branco.jpg",
@@ -118,7 +121,7 @@ export default async function HomePage() {
     .filter((b) => b.featured)
     .map((b) => ({ ...b, count: products.filter((p) => p.brand === b.name).length }));
 
-  const shortcuts = categories.flatMap((c) => {
+  const shortcuts = categories.filter((c) => !HIDDEN_SHORTCUTS.has(c.name)).flatMap((c) => {
     const first = ordered.find((p) => p.category === c.name);
     return first ? [{ slug: c.slug, name: c.name, image: CATEGORY_IMAGE[c.name] ?? first.images[0]! }] : [];
   });
