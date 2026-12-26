@@ -1,5 +1,6 @@
 import { BannerCarousel } from "@/components/home/banner-carousel";
 import { BrandGrid } from "@/components/home/brand-grid";
+import { CategoryShortcuts } from "@/components/home/category-shortcuts";
 import { InstagramStrip } from "@/components/home/instagram-strip";
 import { SocialLinks } from "@/components/home/social-links";
 import { StoreList } from "@/components/home/store-list";
@@ -16,6 +17,21 @@ export const revalidate = 3600;
 
 const PER_ROW = 10; // mesmo número de produtos por linha do site original
 
+// Foto de cada departamento na faixa "Navegue por categorias" (sem foto aqui, usa a capa do 1º produto)
+const CATEGORY_IMAGE: Record<string, string> = {
+  "Guarda-roupas": "p5845-03-branco.jpg",
+  Móveis: "pratika-4p.jpg",
+  Eletrodomésticos: "p4824-02-branco.jpg",
+  "Áudio e Vídeo": "p9005-1.jpg",
+  Eletroportáteis: "p8840-01-branco.jpg",
+  Ventilação: "p9615-01-branco.jpg",
+  Bicicletas: "p1541-01-branco.jpg",
+  Colchões: "p3364-01-branco.jpg",
+  Estofados: "p6325-01-branco.jpg",
+  Utilidades: "p8923-01-branco.jpg",
+  Malas: "p9987-01-branco.jpg",
+};
+
 export default async function HomePage() {
   const [products, categories, brands, branches, hex, instagram] = await Promise.all([
     catalog.listProducts(),
@@ -31,11 +47,23 @@ export default async function HomePage() {
     .filter((b) => b.featured)
     .map((b) => ({ ...b, count: products.filter((p) => p.brand === b.name).length }));
 
+  const shortcuts = categories.flatMap((c) => {
+    const first = ordered.find((p) => p.category === c.name);
+    return first ? [{ slug: c.slug, name: c.name, image: CATEGORY_IMAGE[c.name] ?? first.images[0]! }] : [];
+  });
+
   return (
     <>
       <h1 className="sr-only">Lojas Tropical — móveis e eletrodomésticos</h1>
       <BannerCarousel banners={BANNERS} />
       <PromotionalBar />
+
+      <section className="pt-9" aria-labelledby="titulo-categorias">
+        <div className="wrap">
+          <SectionHeading eyebrow="Departamentos" title="Navegue por categorias" id="titulo-categorias" />
+          <CategoryShortcuts items={shortcuts} />
+        </div>
+      </section>
 
       <section className="py-11" aria-labelledby="titulo-catalogo">
         <div className="wrap">
