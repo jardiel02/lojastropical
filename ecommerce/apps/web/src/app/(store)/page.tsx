@@ -7,7 +7,6 @@ import { SocialLinks } from "@/components/home/social-links";
 import { StoreList } from "@/components/home/store-list";
 import { PromotionalBar } from "@/components/layout/promotional-bar";
 import { SectionHeading } from "@/components/layout/section-heading";
-import { CategoryRow } from "@/components/products/category-row";
 import { toCardProduct } from "@/lib/card";
 import { BANNERS } from "@/modules/campaigns";
 import { catalog } from "@/modules/catalog";
@@ -15,8 +14,6 @@ import { getInstagramFeed } from "@/modules/instagram";
 import { isOutOfStock } from "@lojas-tropical/shared";
 
 export const revalidate = 3600;
-
-const PER_ROW = 10; // mesmo número de produtos por linha do site original
 
 // Foto de cada departamento na faixa "Navegue por categorias" (sem foto aqui, usa a capa do 1º produto)
 const CATEGORY_IMAGE: Record<string, string> = {
@@ -156,32 +153,6 @@ export default async function HomePage() {
       {showcases.map((sc) => (
         <Showcase key={sc.id} data={sc} />
       ))}
-
-      <section className="py-11" aria-labelledby="titulo-catalogo">
-        <div className="wrap">
-          <SectionHeading
-            eyebrow="Catálogo"
-            title="Nossos departamentos"
-            id="titulo-catalogo"
-            aside={<span className="text-sm text-muted-foreground">{products.length} produtos</span>}
-          />
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-[26px] min-[481px]:gap-[34px]">
-            {categories.map((c) => {
-              const inCat = ordered.filter((p) => p.category === c.name);
-              if (!inCat.length) return null;
-              return (
-                <CategoryRow
-                  key={c.slug}
-                  title={c.name}
-                  href={`/departamento/${c.slug}`}
-                  total={inCat.length}
-                  products={inCat.slice(0, PER_ROW).map((p) => toCardProduct(p, hex))}
-                />
-              );
-            })}
-          </div>
-        </div>
-      </section>
 
       <section className="pt-2 pb-11" aria-labelledby="titulo-marcas">
         <div className="wrap">
