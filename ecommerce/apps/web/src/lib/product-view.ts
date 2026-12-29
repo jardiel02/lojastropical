@@ -18,9 +18,24 @@ export function colorCss(name: string, hex: Record<string, string>): string {
   return parts.length > 1 ? `linear-gradient(135deg, ${parts[0]} 50%, ${parts[1]} 50%)` : (parts[0] ?? "#cccccc");
 }
 
+// O banco (jsonb) não guarda a ordem das chaves: tipo, linha e modelo vêm primeiro; medidas e peso por último.
+const SPEC_FIRST = ["Tipo", "Linha", "Modelo"];
+const SPEC_LAST = /^(Dimens|Medidas|Peso)/;
+function specRank(key: string): number {
+  const i = SPEC_FIRST.indexOf(key);
+  if (i >= 0) return i - SPEC_FIRST.length;
+  return SPEC_LAST.test(key) ? 1 : 0;
+}
+function orderSpecs(entries: [string, string][]): [string, string][] {
+  return entries
+    .map((e, i) => [e, i] as const)
+    .sort((a, b) => specRank(a[0][0]) - specRank(b[0][0]) || a[1] - b[1])
+    .map(([e]) => e);
+}
+
 /** Ficha técnica exibida: marca, ficha do produto, cores e código (como no site original). */
 export function specsTable(p: Product): [string, string][] {
-  const rows: [string, string][] = [["Marca", p.brand], ...Object.entries(p.specs)];
+  const rows: [string, string][] = [["Marca", p.brand], ...orderSpecs(Object.entries(p.specs))];
   if (p.colors.length && !("Cor" in p.specs) && !("Cores" in p.specs)) {
     rows.push(["Cores disponíveis", p.colors.map((c) => c.name).join(", ")]);
   }
