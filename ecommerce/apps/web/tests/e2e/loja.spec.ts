@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-test("página inicial mostra cabeçalho, banners, departamentos e lojas sem rolagem lateral", async ({ page }) => {
+test("página inicial mostra cabeçalho, banners, categorias e lojas sem rolagem lateral", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Lojas Tropical, página inicial" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Destaques da Lojas Tropical" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Nossos departamentos" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Navegue por categorias" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Nossas lojas" })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
